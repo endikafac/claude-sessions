@@ -121,3 +121,13 @@ and the source ZIP. To do it manually instead: `powershell -ExecutionPolicy Bypa
 This repo is also a plugin (own marketplace). To enable it, add the marketplace and enable the
 plugin `claude-sessions`; its `SessionStart` hook deploys the app and the `SessionEnd` hook refreshes
 the registry. See `.claude-plugin/marketplace.json`.
+
+## Optional: central handoff setup for Claude Code
+
+Keeps session state out of your project folders: a `SessionStart` hook loads
+`~/.claude/handoffs/<directory>.md` when a session starts, `/contexto` writes it, and `CLAUDE.md` gets
+"compact instructions". One command (needs Node.js), safe to re-run, makes backups:
+
+```
+node claude-setup/install-claude-setup.mjs
+```
