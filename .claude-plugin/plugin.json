@@ -1,0 +1,6 @@
+{
+  "name": "claude-sessions",
+  "version": "1.1.0",
+  "description": "Dashboard de ultimas sesiones de Claude Code (HTA de Windows) con buscador, paginacion e idiomas ES/EN/FR. Abre Claude Code, la carpeta o el LAST_SESSION.md de cada sesion.",
+  "author": { "name": "Endika" }
+}
