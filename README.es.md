@@ -1,117 +1,73 @@
-#> **Versión 2.0:** app local para Windows, macOS y Linux con "Abiertas ahora" y "Retoma lo que estabas haciendo". Instalación y detalles actualizados en [README.md](README.md) (inglés); lo de abajo describe la versión HTA anterior.
+# Claude Sessions
 
- Panel de Sesiones de Claude
+[English](README.md) · **Español** · [Euskara](README.eu.md) · [Français](README.fr.md) · [Galego](README.gl.md) · [Català](README.ca.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [Português (Brasil)](README.pt-BR.md)
 
-**Idiomas:** [English](README.md) · **Español (este fichero)** · [Français](README.fr.md)
+Un panel local para [Claude Code](https://claude.com/claude-code): ve qué tienes abierto y **retoma justo donde lo dejaste** tras cerrar una ventana, una caída o un reinicio. Windows, macOS y Linux. Una app pequeña en Node.js: **sin dependencias, sin cuentas, nada sale de tu equipo**.
 
-Panel visual (HTA de Windows) para ver **todas tus últimas sesiones de Claude Code** y volver a
-cualquiera con un clic: abrir Claude Code en su carpeta, abrir la carpeta, o abrir su
-`LAST_SESSION.md`. Ordenado de más reciente a más antiguo, con **buscador**, **paginación** e
-idiomas **ES/EN/FR**.
+![Claude Sessions](docs/img/dashboard-es.png)
 
-Funciona por sí solo (no necesita el MCP). Autocontenido y portable.
+## Por qué usarlo
 
-![docs/img/dashboard-es.png](docs/img/dashboard-es.png)
+- **Una tarjeta por carpeta de proyecto.** Sesiones abiertas, historial de conversaciones y nota de relevo en el mismo sitio, de más reciente a más antigua.
+- **Retomar exactamente.** "Retomar" ejecuta `claude --resume <id>` en la carpeta correcta, así vuelves a la misma conversación y no solo a "la última". Las que terminaron de forma anormal salen como **Interrumpida**, con un botón para retomarlas todas tras un reinicio.
+- **Ir a una sesión abierta** con un clic (Windows: la ventana; macOS: la pestaña exacta de Terminal o iTerm; Linux/X11: la ventana).
+- **Privado por diseño.** Solo lee ficheros que Claude Code ya guarda en `~/.claude`, escucha únicamente en `127.0.0.1`, no envía nada a ninguna parte y no tiene dependencias que auditar.
+- **Nada que configurar.** Funciona a la primera y se cierra solo poco después de cerrar su ventana.
+- Nueve idiomas, tema claro y oscuro, usable con teclado y lector de pantalla, adaptable.
 
----
+## Instalación
 
-## Inicio rápido (Windows)
+Necesita [Node.js 18+](https://nodejs.org) (`winget install OpenJS.NodeJS.LTS`, `brew install node` o el gestor de paquetes de tu Linux). Con Chrome, Edge, Brave o Chromium se abre como ventana de aplicación; con otro navegador, en una pestaña normal.
 
-**Opción A, un comando:** `git clone https://github.com/endikafac/claude-sessions && cd claude-sessions && install.bat`
+Pruébalo sin instalar nada:
 
-**Opción B, con Claude Code.** Pégale esto:
+```
+npx github:endikafac/claude-sessions
+```
 
-> Clona https://github.com/endikafac/claude-sessions en mi carpeta de proyectos, lee su README, ejecuta install.bat, edita %LOCALAPPDATA%claude-sessionsconfig.json para que "roots" apunte a mis carpetas de proyectos y abre el acceso "Claude Sessions". Enséñame lo que cambias antes de terminar.
+O instala un acceso (menú Inicio y Escritorio, `~/Applications` o el menú de aplicaciones):
 
-Sin git: descarga el ZIP (Code > Download ZIP), descomprime y doble clic en `install.bat`.
+```
+git clone https://github.com/endikafac/claude-sessions
+cd claude-sessions
+```
 
-## Qué contiene
+- **Windows:** doble clic en `install.bat`
+- **macOS / Linux:** `./install.sh`
 
-| Fichero | Para qué |
-|---|---|
-| `dashboard.hta` | El panel (interfaz). |
-| `scan-sessions.ps1` | Escáner (PowerShell, sin Node) que construye el registro a partir de los `LAST_SESSION.md`. |
-| `claude-sessions.ico` | Icono. |
-| `install.ps1` / `install.bat` | Instalador (despliega la app, crea accesos, añade el hook, primer escaneo). `install.bat` = doble clic. |
-| `uninstall.ps1` / `uninstall.bat` | Desinstalador (quita accesos, el hook y la carpeta de runtime). |
-| `.claude-plugin/` | Manifiesto de plugin + marketplace (opcional, para distribuir como plugin). |
-| `commands/`, `hooks/` | Comando y hooks del plugin. |
+Ejecútalo de nuevo cuando quieras para actualizar. Nunca toca `~/.claude/settings.json`. Opcional: indica carpetas con notas `LAST_SESSION.md` con `--roots "/ruta/a,/ruta/b"`.
+
+## Uso
+
+1. Abre **Claude Sessions**. Los proyectos con una sesión abierta salen primero.
+2. **Ir a esta sesión** enfoca su terminal. **Retomar** reabre una conversación pasada. **Abrir Claude Code** inicia una en la carpeta, según elijas arriba: continuar, elegir, nueva o nueva con relevo.
+3. Busca con `/`. Filtros: todos, abiertos, interrumpidos, hoy, esta semana.
+4. ¿Falta algo? Ejecuta `node app/launch.mjs --doctor` (muestra recuentos y rutas, nunca texto de conversaciones).
 
 ## Cómo funciona
 
-- **Dos carpetas (una sola fuente de verdad):**
-  - **Fuente** (este repo, git / plugin): solo código.
-  - **Runtime por usuario:** `%LOCALAPPDATA%\claude-sessions` — la app desplegada + el registro
-    generado (`claude-sessions.jsonl`, `CLAUDE-SESSIONS.md`, `config.json`, `.sessions-lang`).
-- **Cada `LAST_SESSION.md` se queda en la raíz de su proyecto** — es la fuente que el escáner agrega.
-- `scan-sessions.ps1` escanea **una o varias raíces de proyectos** (por defecto: la carpeta que
-  contiene a este repo; se puede cambiar con un argumento, `CLAUDE_SESSIONS_ROOT` o `config.json`).
-  Los proyectos no tienen por qué estar todos en la misma unidad. Una raíz que no esté accesible
-  (una unidad de red desconectada, un disco en la nube sin montar) se omite con un aviso; si no
-  hay ninguna accesible, el registro se deja como estaba en vez de vaciarse.
-- `dashboard.hta` lee ese registro desde su propia carpeta, así que funciona allá donde se despliegue.
-- Un hook `SessionEnd` refresca el registro al terminar una sesión.
-- Si **aún no hay sesiones**, el panel se abre igualmente y explica cómo crear una.
+`app/launch.mjs` arranca un servidor mínimo en `127.0.0.1` (puerto aleatorio) y lo abre como ventana de aplicación; unos 45 segundos después de cerrar la ventana se apaga. Los datos salen de `~/.claude/sessions/*.json` (sesiones abiertas), `~/.claude/projects/*/<id>.jsonl` (conversaciones) y `~/.claude/handoffs/*.md` (notas). Respeta `CLAUDE_CONFIG_DIR`.
 
-## Requisitos
+## Privacidad y seguridad
 
-- **Solo Windows** — todo lo que necesita (HTA / `mshta`, PowerShell) ya viene incluido. **Sin Node ni instalaciones extra.**
-- **CLI de Claude Code** (`claude` en el PATH) para el botón "Abrir Claude Code" (el resto del panel funciona sin él).
-- **MarkText** (opcional) para abrir los `.md` con formato; si no está, usa el Bloc de notas.
-  Se autodetecta en `%LOCALAPPDATA%\Programs\marktext\marktext.exe`.
+Solo bucle local, token por arranque en cada llamada, comprobación de la cabecera Host, CSP estricta, límite de tamaño de petición, y solo abre carpetas, ficheros y sesiones que su propio escaneo ha encontrado. Ver [SECURITY.md](SECURITY.md).
 
-## Instalar en un ordenador nuevo
+## Límites honestos y qué se hace al respecto
 
-1. Copia esta carpeta (o `git clone`) donde quieras, p. ej. `C:\PSProjects\claude-sessions`.
-2. Ejecuta el instalador (cualquiera de estas):
-   - **Doble clic en `install.bat`** (lo más fácil), o
-   - Clic derecho en `install.ps1` → **Ejecutar con PowerShell**, o
-   - `powershell -ExecutionPolicy Bypass -File install.ps1`
-   - Raíz de proyectos opcional: `-ProjectsRoot "C:\tus\proyectos"`. Admite varias:
-     `-ProjectsRoot "C:\tus\proyectos","D:\mas\proyectos"`.
-3. Abre **"Claude Sessions"** desde el Escritorio o el menú Inicio. Para anclarlo: clic derecho en el
-   acceso → **Anclar a la barra de tareas**.
+- **Necesita Node.js 18+.** Comandos de instalación de una línea arriba, o ejecútalo con `npx` sin instalar nada.
+- **Depende de ficheros que Claude Code escribe en `~/.claude`**, que no son una API pública y pueden cambiar. La lectura es defensiva (las entradas rotas se saltan), está cubierta por pruebas y `--doctor` muestra lo que encuentra.
+- **Enfocar una ventana** no es posible en Wayland, y macOS pide permiso de Automatización la primera vez. La app te lo dice en vez de fallar en silencio.
+- **Solo salen las conversaciones de este equipo.** Cada ordenador tiene su lista.
+- Sin relación con Anthropic. "Claude" y "Claude Code" son marcas de su propietario.
 
-El instalador es idempotente, hace copia de seguridad de tu `settings.json` antes de tocarlo y no
-duplica accesos ni hooks.
+## Opcional: relevo central
 
-## Configuración (`%LOCALAPPDATA%\claude-sessions\config.json`)
+Saca las notas de sesión de tus carpetas de proyecto: un hook `SessionStart` carga `~/.claude/handoffs/<carpeta>.md` y `/contexto` lo escribe. Un comando, seguro de repetir, con copias de seguridad:
 
-```json
-{
-  "roots": ["C:\\PSProjects", "G:\\Mi unidad\\Proyectos"],
-  "exclude": ["\\_backup\\", "\\instantanea\\"]
-}
+```
+node claude-setup/install-claude-setup.mjs
 ```
 
-- **`roots`**: todas las carpetas a escanear, hasta 4 niveles de profundidad. El formato antiguo de
-  una sola raíz (`"root": "C:\\PSProjects"`) se sigue leyendo, así que las instalaciones existentes
-  no se rompen.
-- **`exclude`**: opcional. Deja fuera del registro cualquier `LAST_SESSION.md` cuya ruta contenga
-  uno de esos fragmentos. Sirve para las copias congeladas (una instantánea de migración, un
-  backup): contienen proyectos enteros con su propio `LAST_SESSION.md` y si no saldrían duplicados,
-  apuntando a una carpeta muerta en vez de al proyecto vivo.
+## Contribuir y licencia
 
-Este fichero se escribe **sin BOM**. `Set-Content -Encoding UTF8` lo añade en PowerShell 5.1.
-
-## Actualizar
-
-Para una versión nueva: **doble clic en `update.bat`** (hace `git pull` y vuelve a desplegar). ¿Sin git? Descarga el repo otra vez (Code → Download ZIP) y ejecuta `install.bat`. La versión instalada aparece en el pie del panel.
-
-## Desinstalar
-
-Ejecuta `uninstall.bat` (doble clic) o `powershell -ExecutionPolicy Bypass -File uninstall.ps1`. Quita
-los accesos, el hook `SessionEnd` (con copia de `settings.json`) y la carpeta de runtime
-`%LOCALAPPDATA%\claude-sessions`. El repo fuente y los `LAST_SESSION.md` de tus proyectos no se tocan.
-
-## Cómo generar una sesión (`LAST_SESSION.md`)
-
-En Claude Code, ejecuta `/save-session` (guarda `LAST_SESSION.md`; el registro se refresca al cerrar la sesión).
-También puedes crear un `LAST_SESSION.md` a mano en la raíz de un proyecto. Luego
-pulsa **Actualizar** en el panel.
-
-## Usar como plugin de Claude Code (opcional)
-
-Este repo es también un plugin (marketplace propio). Para activarlo, añade el marketplace y habilita
-el plugin `claude-sessions`; su hook `SessionStart` despliega la app y el hook `SessionEnd` refresca
-el registro. Ver `.claude-plugin/marketplace.json`.
+Ver [CONTRIBUTING.md](CONTRIBUTING.md). Pruebas: `cd app && node --test` (el CI usa Windows, macOS y Linux, Node 18 y 22). Desinstalar: `node app/install.mjs --uninstall` (`--purge` borra también los ajustes). Licencia: [MIT](LICENSE).

@@ -65,6 +65,13 @@ export function openFile(file) {
   return detach(IS_MAC ? 'open' : 'xdg-open', [file]);
 }
 
+/** Name of the terminal that "Open Claude Code" would use on this machine, or null. */
+export function findTerminal() {
+  if (IS_WIN) return hasCommand('wt') ? 'Windows Terminal' : 'cmd.exe';
+  if (IS_MAC) return 'Terminal.app';
+  return ['x-terminal-emulator', 'gnome-terminal', 'konsole', 'kitty', 'alacritty', 'xfce4-terminal', 'xterm'].find(hasCommand) || null;
+}
+
 /** Bring the terminal of a running session to the front. Returns { ok, hint? }. */
 export function focusSession(pid) {
   pid = Number(pid);

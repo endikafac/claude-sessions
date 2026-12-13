@@ -1,0 +1,14 @@
+{
+  "name": "claude-sessions",
+  "version": "2.0.0",
+  "description": "Local dashboard for Claude Code sessions: open sessions, history per project, exact resume. Windows, macOS, Linux. No dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "claude-sessions": "app/launch.mjs" },
+  "files": ["app/launch.mjs", "app/install.mjs", "app/lib", "app/ui", "app/assets", "VERSION", "LICENSE", "README.md"],
+  "engines": { "node": ">=18" },
+  "repository": { "type": "git", "url": "git+https://github.com/endikafac/claude-sessions.git" },
+  "homepage": "https://github.com/endikafac/claude-sessions",
+  "bugs": { "url": "https://github.com/endikafac/claude-sessions/issues" },
+  "keywords": ["claude-code", "claude", "sessions", "dashboard", "resume", "cli"]
+}

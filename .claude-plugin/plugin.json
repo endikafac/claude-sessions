@@ -1,6 +1,8 @@
 {
   "name": "claude-sessions",
   "version": "2.0.0",
-  "description": "Dashboard local de sesiones de Claude Code (Windows, macOS y Linux) con buscador, paginacion e idiomas ES/EN/FR. Abre Claude Code, la carpeta o el LAST_SESSION.md de cada sesion.",
-  "author": { "name": "Endika" }
+  "description": "Local dashboard for Claude Code sessions (Windows, macOS, Linux): one card per project, open sessions, and exact resume of past conversations.",
+  "author": { "name": "endikafac" },
+  "license": "MIT",
+  "homepage": "https://github.com/endikafac/claude-sessions"
 }

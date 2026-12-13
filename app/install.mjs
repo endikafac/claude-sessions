@@ -50,8 +50,8 @@ note('wrote', appDir);
 // 2) config (never overwritten unless --roots is given)
 const cfg = join(data, 'config.json');
 if (!existsSync(cfg) || val('--roots')) {
-  const roots = (val('--roots') || homedir()).split(',').map((s) => s.trim()).filter(Boolean);
-  writeFileSync(cfg, JSON.stringify({ roots }, null, 2));
+  const roots = (val('--roots') || '').split(',').map((s) => s.trim()).filter(Boolean);   // empty = rely on ~/.claude only
+  writeFileSync(cfg, JSON.stringify({ roots, exclude: [] }, null, 2));
   note('wrote', cfg);
 } else note('kept ', cfg);
 

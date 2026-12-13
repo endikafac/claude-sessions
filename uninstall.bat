@@ -1,9 +1,9 @@
 @echo off
 where node >nul 2>&1
-if %errorlevel%==0 (
-  node "%~dp0app\install.mjs" --uninstall %*
+if errorlevel 1 (
+  echo Node.js is required to run the uninstaller.
 ) else (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0uninstall.ps1"
+  node "%~dp0app\install.mjs" --uninstall %*
 )
 echo.
 pause

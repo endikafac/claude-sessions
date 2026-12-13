@@ -15,5 +15,7 @@ jobs:
       - name: Tests
         working-directory: app
         run: node --test
+      - name: CLI smoke test
+        run: node app/launch.mjs --version && npx --yes . --version
       - name: Syntax check
         run: node --check app/launch.mjs && node --check app/install.mjs && node --check app/ui/app.js

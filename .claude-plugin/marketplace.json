@@ -1,11 +1,11 @@
 {
   "name": "claude-sessions",
-  "owner": { "name": "Endika" },
+  "owner": { "name": "endikafac" },
   "plugins": [
     {
       "name": "claude-sessions",
       "source": "./",
-      "description": "Dashboard de ultimas sesiones de Claude Code (Windows). Ver y retomar sesiones; buscador, paginacion e idiomas ES/EN/FR."
+      "description": "Local dashboard for Claude Code sessions: see what is open and resume past conversations exactly where they stopped."
     }
   ]
 }

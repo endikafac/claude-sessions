@@ -17,7 +17,7 @@ import { dataDir, IS_WIN, IS_MAC } from './paths.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const UI = join(here, '..', 'ui');
 const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.css': ['app.css', 'text/css; charset=utf-8'],
-  '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/icon.svg': ['icon.svg', 'image/svg+xml'] };
+  '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/i18n.js': ['i18n.js', 'text/javascript; charset=utf-8'], '/icon.svg': ['icon.svg', 'image/svg+xml'] };
 const CTX_PROMPT = 'Read the handoff file for this directory (the path was printed at session start) and tell me in 5 lines where we left off and the next step.';
 const norm = (p) => String(p).replace(/[\\/]+$/, '').replace(/\\/g, '/').toLowerCase();
 

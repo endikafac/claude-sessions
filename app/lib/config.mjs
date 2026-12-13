@@ -2,7 +2,6 @@
 // prefs.json:  { lang, openMode, theme }          (UI preferences)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { homedir } from 'node:os';
 import { dataDir } from './paths.mjs';
 
 function readJson(file) {
@@ -14,14 +13,15 @@ export function loadConfig(dir = dataDir()) {
   const roots = Array.isArray(c.roots) ? c.roots : c.root ? [c.root] : [];
   const env = process.env.CLAUDE_SESSIONS_ROOT;
   const list = env ? env.split(process.platform === 'win32' ? ';' : ':') : roots;
+  // No default root: conversations come from ~/.claude, so nothing walks the disk unless the user lists folders.
   return {
-    roots: list.map((r) => String(r).trim()).filter(Boolean).length ? list.map((r) => String(r).trim()).filter(Boolean) : [homedir()],
+    roots: list.map((r) => String(r).trim()).filter(Boolean),
     exclude: Array.isArray(c.exclude) ? c.exclude.map(String) : [],
   };
 }
 
 const DEFAULT_PREFS = { lang: 'auto', openMode: 'resume', theme: 'auto' };
-const LANGS = ['auto', 'es', 'en', 'fr'];
+const LANGS = ['auto', 'en', 'es', 'eu', 'fr', 'gl', 'ca', 'it', 'pt', 'pt-BR'];
 const MODES = ['resume', 'pick', 'new', 'ctx'];
 const THEMES = ['auto', 'light', 'dark'];
 
