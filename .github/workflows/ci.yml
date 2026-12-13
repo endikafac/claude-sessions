@@ -12,6 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: "${{ matrix.node }}" }
-      - run: node --test app/test/
+      - name: Tests
+        working-directory: app
+        run: node --test
       - name: Syntax check
         run: node --check app/launch.mjs && node --check app/install.mjs && node --check app/ui/app.js

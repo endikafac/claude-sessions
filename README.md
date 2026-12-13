@@ -78,7 +78,7 @@ node claude-setup/install-claude-setup.mjs
 ## Develop
 
 ```
-node --test app/test/        # unit + API security tests, no install needed
+cd app && node --test       # unit + API security tests, no install needed
 ```
 
 CI runs them on Linux, macOS and Windows (Node 18 and 22). Release: bump `VERSION`, push to `main`.

@@ -6,5 +6,5 @@
   "private": true,
   "engines": { "node": ">=18" },
   "bin": { "claude-sessions": "launch.mjs" },
-  "scripts": { "start": "node launch.mjs", "test": "node --test test/" }
+  "scripts": { "start": "node launch.mjs", "test": "node --test" }
 }
