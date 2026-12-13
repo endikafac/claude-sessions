@@ -54,6 +54,7 @@ Loopback soilik, abiarazte bakoitzeko token bat API dei guztietan, Host goiburua
 
 ## Muga zintzoak eta horiei buruz egiten dena
 
+- **Claude Code-k elkarrizketa zaharrak ezabatzen ditu** lehenespenez 30 egun inguru igaro ondoren (`cleanupPeriodDays`, `~/.claude/settings.json`-en). Handiagotu historia luzeagoa nahi baduzu; aplikazio honek oraindik dagoena soilik erakusten du.
 - **Node.js 18+ behar du.** Goian instalatzeko lerro bakarreko komandoak, edo exekutatu `npx`-ekin ezer instalatu gabe.
 - **Claude Code-k `~/.claude`-n idazten dituen fitxategietan oinarritzen da**, API publikoa ez direnak eta alda daitezkeenak. Irakurketa defentsiboa da (hondatutako sarrerak saltatzen dira), probek estaltzen dute eta `--doctor`-ek aurkitzen duena erakusten du.
 - **Leiho bat aurrean jartzea** ezinezkoa da Wayland-en, eta macOS-ek Automatizazio baimena eskatzen du lehen aldian. Aplikazioak esaten dizu, isilean huts egin beharrean.

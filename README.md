@@ -54,6 +54,7 @@ Loopback only, a token per launch on every API call, Host header check, strict C
 
 ## Honest limits and what is done about them
 
+- **Claude Code deletes old conversations** after about 30 days by default (`cleanupPeriodDays` in `~/.claude/settings.json`). Raise it if you want a longer history; this app only shows what still exists.
 - **Needs Node.js 18+.** One-line install commands above, or run it with `npx` without installing anything.
 - **It relies on files Claude Code writes in `~/.claude`**, which are not a public API and may change. Parsing is defensive (broken entries are skipped), covered by tests, and `--doctor` shows what is found.
 - **Focusing a window** is not possible on Wayland, and macOS asks for Automation permission the first time. The app tells you instead of failing silently.

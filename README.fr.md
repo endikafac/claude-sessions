@@ -54,6 +54,7 @@ Boucle locale uniquement, un jeton par lancement sur chaque appel, vérification
 
 ## Limites honnêtes et ce qui est fait
 
+- **Claude Code supprime les anciennes conversations** après environ 30 jours par défaut (`cleanupPeriodDays` dans `~/.claude/settings.json`). Augmentez cette valeur pour un historique plus long ; l’application n’affiche que ce qui existe encore.
 - **Nécessite Node.js 18+.** Commandes d’installation en une ligne ci-dessus, ou lancez-le avec `npx` sans rien installer.
 - **Il s’appuie sur des fichiers que Claude Code écrit dans `~/.claude`**, qui ne sont pas une API publique et peuvent changer. La lecture est défensive (les entrées cassées sont ignorées), couverte par des tests, et `--doctor` montre ce qui est trouvé.
 - **Mettre une fenêtre au premier plan** est impossible sous Wayland, et macOS demande l’autorisation Automatisation la première fois. L’application vous le dit au lieu d’échouer en silence.

@@ -54,6 +54,7 @@ Somente loopback, um token por inicialização em cada chamada, verificação do
 
 ## Limites honestos e o que é feito a respeito
 
+- **O Claude Code apaga as conversas antigas** depois de cerca de 30 dias por padrão (`cleanupPeriodDays` em `~/.claude/settings.json`). Aumente o valor para ter mais histórico; este aplicativo só mostra o que ainda existe.
 - **Requer Node.js 18+.** Comandos de instalação de uma linha acima, ou execute com `npx` sem instalar nada.
 - **Depende de arquivos que o Claude Code grava em `~/.claude`**, que não são uma API pública e podem mudar. A leitura é defensiva (entradas quebradas são ignoradas), coberta por testes, e `--doctor` mostra o que encontra.
 - **Trazer uma janela para a frente** não é possível no Wayland, e o macOS pede permissão de Automação na primeira vez. O aplicativo avisa em vez de falhar em silêncio.

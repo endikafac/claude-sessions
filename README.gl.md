@@ -54,6 +54,7 @@ Só bucle local, un token por arranque en cada chamada, comprobación da cabecei
 
 ## Límites honestos e que se fai ao respecto
 
+- **Claude Code borra as conversas antigas** pasados uns 30 días por defecto (`cleanupPeriodDays` en `~/.claude/settings.json`). Sube o valor se queres máis historial; esta app só amosa o que aínda existe.
 - **Precisa Node.js 18+.** Comandos de instalación dunha liña arriba, ou execútao con `npx` sen instalar nada.
 - **Depende de ficheiros que Claude Code escribe en `~/.claude`**, que non son unha API pública e poden cambiar. A lectura é defensiva (as entradas rotas sáltanse), está cuberta por probas e `--doctor` amosa o que atopa.
 - **Poñer unha xanela por diante** non é posible en Wayland, e macOS pide permiso de Automatización a primeira vez. A app dío en vez de fallar en silencio.

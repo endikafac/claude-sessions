@@ -54,6 +54,7 @@ Només bucle local, un token per arrencada a cada crida, comprovació de la cap�
 
 ## Límits honestos i què s’hi fa
 
+- **Claude Code esborra les converses antigues** passats uns 30 dies per defecte (`cleanupPeriodDays` a `~/.claude/settings.json`). Puja’l si vols més historial; aquesta app només mostra el que encara existeix.
 - **Necessita Node.js 18+.** Ordres d’instal·lació d’una línia a dalt, o executa’l amb `npx` sense instal·lar res.
 - **Depèn de fitxers que Claude Code escriu a `~/.claude`**, que no són una API pública i poden canviar. La lectura és defensiva (les entrades trencades se salten), està coberta per proves i `--doctor` mostra el que troba.
 - **Posar una finestra al davant** no és possible a Wayland, i macOS demana permís d’Automatització la primera vegada. L’app t’ho diu en lloc de fallar en silenci.

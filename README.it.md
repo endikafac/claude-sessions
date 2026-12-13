@@ -54,6 +54,7 @@ Solo loopback, un token per avvio su ogni chiamata, controllo dell’intestazion
 
 ## Limiti onesti e cosa si fa al riguardo
 
+- **Claude Code elimina le conversazioni vecchie** dopo circa 30 giorni per impostazione predefinita (`cleanupPeriodDays` in `~/.claude/settings.json`). Aumentalo se vuoi uno storico più lungo; l’app mostra solo ciò che esiste ancora.
 - **Richiede Node.js 18+.** Comandi di installazione di una riga sopra, oppure eseguila con `npx` senza installare nulla.
 - **Si basa su file che Claude Code scrive in `~/.claude`**, che non sono un’API pubblica e possono cambiare. La lettura è difensiva (le voci rotte vengono saltate), coperta da test, e `--doctor` mostra cosa trova.
 - **Portare in primo piano una finestra** non è possibile su Wayland, e macOS chiede il permesso di Automazione la prima volta. L’app te lo dice invece di fallire in silenzio.
