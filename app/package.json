@@ -1,0 +1,10 @@
+{
+  "name": "claude-sessions",
+  "version": "2.0.0",
+  "description": "Local dashboard for Claude Code sessions (Windows, macOS, Linux). No dependencies.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "bin": { "claude-sessions": "launch.mjs" },
+  "scripts": { "start": "node launch.mjs", "test": "node --test test/" }
+}

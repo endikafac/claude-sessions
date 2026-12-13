@@ -59,6 +59,15 @@
   .omode button.on{background:#723253;color:#fff;border-color:#723253;}
   .rt{float:right;}
   .b-live{background:#e3f6e9;color:#1f7a3d;margin-left:6px;}
+  .live{margin:0 0 18px;}
+  .live h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:#5C1932;margin:0 0 8px;}
+  .lrow{background:#fff;border:1px solid #E4E0DC;border-left:4px solid #1f7a3d;border-radius:10px;padding:9px 14px;margin:0 0 6px;overflow:hidden;}
+  .lrow.busy{border-left-color:#a86800;}
+  .lrow .ln{font-weight:700;color:#5C1932;font-size:14px;}
+  .lrow .ld{font-family:Consolas,monospace;font-size:11px;color:#7A6E66;}
+  .lrow .lb{float:right;margin-left:12px;}
+  .lrow .lb button{border:0;border-radius:8px;padding:7px 12px;font-size:11px;font-weight:600;cursor:pointer;margin-left:6px;}
+  .lnone{font-size:12px;color:#7A6E66;}
 </style>
 </head>
 <body>
@@ -89,6 +98,7 @@
       <button id="om-new" onclick="setOpenMode('new')"></button>
       <button id="om-ctx" onclick="setOpenMode('ctx')"></button>
     </div>
+    <div class="live"><h2 id="t-live"></h2><div id="livebox"></div></div>
     <div id="grid" class="grid"></div>
     <div class="pager" id="pager"></div>
     <div class="foot" id="t-foot"></div>
@@ -98,14 +108,14 @@
 var shell=new ActiveXObject("WScript.Shell"), fso=new ActiveXObject("Scripting.FileSystemObject");
 function selfFolder(){var h=decodeURIComponent(String(location.href));h=h.replace(/^file:\/+/,'').replace(/\//g,'\\');return h.substring(0,h.lastIndexOf('\\')+1);}
 var HERE=selfFolder();
-var JSONL=HERE+"claude-sessions.jsonl", SCANNER=HERE+"scan-sessions.ps1", LANGFILE=HERE+".sessions-lang", OMFILE=HERE+".sessions-openmode";
+var JSONL=HERE+"claude-sessions.jsonl", SCANNER=HERE+"scan-sessions.ps1", LIVEJSON=HERE+"claude-live.json", LIVEPS=HERE+"live-sessions.ps1", FOCUSPS=HERE+"focus-session.ps1", LANGFILE=HERE+".sessions-lang", OMFILE=HERE+".sessions-openmode";
 var MARKTEXT=shell.ExpandEnvironmentStrings("%LOCALAPPDATA%\\Programs\\marktext\\marktext.exe");
 var I18N={
- es:{title:"Sesiones de Claude Code",sub:"Tu historial de trabajo, de lo mas reciente a lo mas antiguo. Retoma donde lo dejaste.",l1:"Sesiones",l2:"Proyectos",l3:"Ultima actividad",search:"Buscar por proyecto, ruta o resumen...",refresh:"Actualizar",of:"de",open:"Abrir Claude Code",folder:"Carpeta",last:"LAST_SESSION",foot:'Los .md se abren con MarkText (o Bloc de notas). "Abrir Claude Code" ejecuta claude en la carpeta.',empty:"Sin resultados.",prev:"Anterior",next:"Siguiente",page:"Pagina",amin:"hace # min",ah:"hace # h",ad:"hace # d",mt:"MarkText no esta instalado en:\n#\n\nLo abro con el Bloc de notas.",none:"Aun no hay sesiones registradas.",noneHow:'Genera una escribiendo <b>/save-session</b> en Claude Code, o crea un <b>LAST_SESSION.md</b> en la raiz de tu proyecto. Luego pulsa <b>Actualizar</b>.',openm:"Al abrir:",m_resume:"Retomar",m_pick:"Elegir",m_new:"Nuevo",m_ctx:"Nuevo + resumen",active:"activo",ctxp:"Antes de empezar, lee el fichero LAST_SESSION.md de esta carpeta y ponte al dia del contexto de la ultima sesion; luego dime por donde seguimos.",tip_resume:"Continua la conversacion anterior con su historial (claude -c)",tip_pick:"Elige cual de las conversaciones anteriores retomar (claude --resume)",tip_new:"Abre una sesion nueva y limpia (claude)",tip_ctx:"Sesion nueva pero leyendo el LAST_SESSION.md para recuperar el contexto"},
- en:{title:"Claude Code Sessions",sub:"Your work history, newest first. Pick up where you left off.",l1:"Sessions",l2:"Projects",l3:"Last activity",search:"Search by project, path or summary...",refresh:"Refresh",of:"of",open:"Open Claude Code",folder:"Folder",last:"LAST_SESSION",foot:'.md files open in MarkText (or Notepad). "Open Claude Code" runs claude in the folder.',empty:"No results.",prev:"Previous",next:"Next",page:"Page",amin:"# min ago",ah:"# h ago",ad:"# d ago",mt:"MarkText is not installed at:\n#\n\nOpening with Notepad.",none:"No sessions yet.",noneHow:'Create one by running <b>/save-session</b> in Claude Code, or add a <b>LAST_SESSION.md</b> at your project root. Then click <b>Refresh</b>.',openm:"On open:",m_resume:"Resume",m_pick:"Pick",m_new:"New",m_ctx:"New + summary",active:"active",ctxp:"Before we start, read the LAST_SESSION.md file in this folder and get up to speed on the previous session; then tell me where we continue.",tip_resume:"Continue the previous conversation with its history (claude -c)",tip_pick:"Choose which previous conversation to resume (claude --resume)",tip_new:"Start a fresh, empty session (claude)",tip_ctx:"New session but reading LAST_SESSION.md to recover the context"},
- fr:{title:"Sessions Claude Code",sub:"Votre historique de travail, du plus recent au plus ancien. Reprenez ou vous en etiez.",l1:"Sessions",l2:"Projets",l3:"Derniere activite",search:"Rechercher par projet, chemin ou resume...",refresh:"Actualiser",of:"sur",open:"Ouvrir Claude Code",folder:"Dossier",last:"LAST_SESSION",foot:'Les .md s ouvrent dans MarkText (ou Bloc-notes). "Ouvrir Claude Code" lance claude dans le dossier.',empty:"Aucun resultat.",prev:"Precedent",next:"Suivant",page:"Page",amin:"il y a # min",ah:"il y a # h",ad:"il y a # j",mt:"MarkText n est pas installe sur:\n#\n\nOuverture avec Bloc-notes.",none:"Aucune session pour l instant.",noneHow:'Creez-en une avec <b>/save-session</b> dans Claude Code, ou ajoutez un <b>LAST_SESSION.md</b> a la racine du projet. Puis cliquez sur <b>Actualiser</b>.',openm:"A l ouverture:",m_resume:"Reprendre",m_pick:"Choisir",m_new:"Nouveau",m_ctx:"Nouveau + resume",active:"actif",ctxp:"Avant de commencer, lis le fichier LAST_SESSION.md de ce dossier et remets-toi dans le contexte de la derniere session; puis dis-moi par ou on continue.",tip_resume:"Continue la conversation precedente avec son historique (claude -c)",tip_pick:"Choisir quelle conversation precedente reprendre (claude --resume)",tip_new:"Demarre une nouvelle session vierge (claude)",tip_ctx:"Nouvelle session mais en lisant LAST_SESSION.md pour recuperer le contexte"}
+ es:{title:"Sesiones de Claude Code",sub:"Tu historial de trabajo, de lo mas reciente a lo mas antiguo. Retoma donde lo dejaste.",l1:"Sesiones",l2:"Proyectos",l3:"Ultima actividad",search:"Buscar por proyecto, ruta o resumen...",refresh:"Actualizar",of:"de",open:"Abrir Claude Code",folder:"Carpeta",last:"LAST_SESSION",foot:'Los .md se abren con MarkText (o Bloc de notas). "Abrir Claude Code" ejecuta claude en la carpeta.',empty:"Sin resultados.",prev:"Anterior",next:"Siguiente",page:"Pagina",amin:"hace # min",ah:"hace # h",ad:"hace # d",mt:"MarkText no esta instalado en:\n#\n\nLo abro con el Bloc de notas.",none:"Aun no hay sesiones registradas.",noneHow:'Genera una escribiendo <b>/save-session</b> en Claude Code, o crea un <b>LAST_SESSION.md</b> en la raiz de tu proyecto. Luego pulsa <b>Actualizar</b>.',openm:"Al abrir:",m_resume:"Retomar",m_pick:"Elegir",m_new:"Nuevo",m_ctx:"Nuevo + resumen",active:"activo",live_t:"Abiertas ahora",live_none:"No hay ninguna sesion abierta en este momento.",focus:"Ir a esta sesion",busy:"trabajando",idle:"esperando",shell:"shell",since:"desde",ctxp:"Antes de empezar, lee el fichero LAST_SESSION.md de esta carpeta y ponte al dia del contexto de la ultima sesion; luego dime por donde seguimos.",tip_resume:"Continua la conversacion anterior con su historial (claude -c)",tip_pick:"Elige cual de las conversaciones anteriores retomar (claude --resume)",tip_new:"Abre una sesion nueva y limpia (claude)",tip_ctx:"Sesion nueva pero leyendo el LAST_SESSION.md para recuperar el contexto"},
+ en:{title:"Claude Code Sessions",sub:"Your work history, newest first. Pick up where you left off.",l1:"Sessions",l2:"Projects",l3:"Last activity",search:"Search by project, path or summary...",refresh:"Refresh",of:"of",open:"Open Claude Code",folder:"Folder",last:"LAST_SESSION",foot:'.md files open in MarkText (or Notepad). "Open Claude Code" runs claude in the folder.',empty:"No results.",prev:"Previous",next:"Next",page:"Page",amin:"# min ago",ah:"# h ago",ad:"# d ago",mt:"MarkText is not installed at:\n#\n\nOpening with Notepad.",none:"No sessions yet.",noneHow:'Create one by running <b>/save-session</b> in Claude Code, or add a <b>LAST_SESSION.md</b> at your project root. Then click <b>Refresh</b>.',openm:"On open:",m_resume:"Resume",m_pick:"Pick",m_new:"New",m_ctx:"New + summary",active:"active",live_t:"Open now",live_none:"No session is open right now.",focus:"Go to this session",busy:"working",idle:"waiting",shell:"shell",since:"since",ctxp:"Before we start, read the LAST_SESSION.md file in this folder and get up to speed on the previous session; then tell me where we continue.",tip_resume:"Continue the previous conversation with its history (claude -c)",tip_pick:"Choose which previous conversation to resume (claude --resume)",tip_new:"Start a fresh, empty session (claude)",tip_ctx:"New session but reading LAST_SESSION.md to recover the context"},
+ fr:{title:"Sessions Claude Code",sub:"Votre historique de travail, du plus recent au plus ancien. Reprenez ou vous en etiez.",l1:"Sessions",l2:"Projets",l3:"Derniere activite",search:"Rechercher par projet, chemin ou resume...",refresh:"Actualiser",of:"sur",open:"Ouvrir Claude Code",folder:"Dossier",last:"LAST_SESSION",foot:'Les .md s ouvrent dans MarkText (ou Bloc-notes). "Ouvrir Claude Code" lance claude dans le dossier.',empty:"Aucun resultat.",prev:"Precedent",next:"Suivant",page:"Page",amin:"il y a # min",ah:"il y a # h",ad:"il y a # j",mt:"MarkText n est pas installe sur:\n#\n\nOuverture avec Bloc-notes.",none:"Aucune session pour l instant.",noneHow:'Creez-en une avec <b>/save-session</b> dans Claude Code, ou ajoutez un <b>LAST_SESSION.md</b> a la racine du projet. Puis cliquez sur <b>Actualiser</b>.',openm:"A l ouverture:",m_resume:"Reprendre",m_pick:"Choisir",m_new:"Nouveau",m_ctx:"Nouveau + resume",active:"actif",live_t:"Ouvertes maintenant",live_none:"Aucune session ouverte en ce moment.",focus:"Aller a cette session",busy:"en cours",idle:"en attente",shell:"shell",since:"depuis",ctxp:"Avant de commencer, lis le fichier LAST_SESSION.md de ce dossier et remets-toi dans le contexte de la derniere session; puis dis-moi par ou on continue.",tip_resume:"Continue la conversation precedente avec son historique (claude -c)",tip_pick:"Choisir quelle conversation precedente reprendre (claude --resume)",tip_new:"Demarre une nouvelle session vierge (claude)",tip_ctx:"Nouvelle session mais en lisant LAST_SESSION.md pour recuperer le contexte"}
 };
-var all=[], shown=[], lang="es", page=1, PAGE=9, openmode="resume", VER="";
+var live=[], all=[], shown=[], lang="es", page=1, PAGE=9, openmode="resume", VER="";
 function T(){return I18N[lang];}
 function loadOpenMode(){try{if(fso.FileExists(OMFILE)){var t=readUtf8(OMFILE).replace(/[^a-z]/g,'');if(t=='resume'||t=='pick'||t=='new'||t=='ctx')return t;}}catch(e){}return "resume";}
 function saveOpenMode(m){try{var f=fso.CreateTextFile(OMFILE,true);f.Write(m);f.Close();}catch(e){}}
@@ -120,7 +130,7 @@ function applyStatic(){var t=T();document.getElementById('t-title').innerHTML=t.
 document.getElementById('t-openm').innerHTML=t.openm;document.getElementById('om-resume').innerHTML=t.m_resume;document.getElementById('om-pick').innerHTML=t.m_pick;document.getElementById('om-new').innerHTML=t.m_new;document.getElementById('om-ctx').innerHTML=t.m_ctx;
 document.getElementById('om-resume').title=t.tip_resume;document.getElementById('om-pick').title=t.tip_pick;document.getElementById('om-new').title=t.tip_new;document.getElementById('om-ctx').title=t.tip_ctx;
 var oms=['resume','pick','new','ctx'];for(var k=0;k<oms.length;k++){document.getElementById('om-'+oms[k]).className=(oms[k]==openmode?'on':'');}}
-function setLang(l){lang=l;saveLang(l);page=1;applyStatic();render();}
+function setLang(l){lang=l;saveLang(l);page=1;applyStatic();render();renderLive();}
 function onSearch(){page=1;render();}
 function render(){
   var q=document.getElementById('q').value.toLowerCase();shown=[];
@@ -144,15 +154,22 @@ function render(){
       +'<span class="pg">'+T().page+' '+page+' / '+pages+'</span>'
       +'<button onclick="go(1)"'+(page>=pages?' disabled':'')+'>'+T().next+' &rsaquo;</button>';
 }
+function loadLive(){try{shell.Run('powershell -NoProfile -ExecutionPolicy Bypass -File "'+LIVEPS+'"',0,true);}catch(e){}live=[];try{if(fso.FileExists(LIVEJSON)){var t=readUtf8(LIVEJSON);if(t)live=JSON.parse(t);}}catch(e){live=[];}renderLive();}
+function renderLive(){var t=T(),b=document.getElementById('livebox');document.getElementById('t-live').innerHTML=t.live_t+' ('+live.length+')';if(!live.length){b.innerHTML='<div class="lnone">'+t.live_none+'</div>';return;}var h='';
+  for(var i=0;i<live.length;i++){var s=live[i];var st=t[s.status]||s.status||'';h+='<div class="lrow '+(s.status=='busy'?'busy':'')+'"><span class="lb"><button class="a1" onclick="focusLive('+i+')">'+t.focus+'</button><button class="a2" onclick="openFolderLive('+i+')">'+t.folder+'</button></span>'+
+    '<div class="ln">'+esc(s.proj)+' <span class="badge b-live">&#9679; '+esc(st)+'</span></div><div class="ld">'+esc(s.name||'')+' &middot; '+esc(s.dir)+' &middot; '+t.since+' '+esc(s.started)+'</div></div>';}
+  b.innerHTML=h;}
+function focusLive(i){try{shell.Run('powershell -NoProfile -ExecutionPolicy Bypass -File "'+FOCUSPS+'" -SessionPid '+(live[i].pid|0),0,false);}catch(e){}}
+function openFolderLive(i){shell.Run('explorer.exe "'+live[i].dir+'"',1,false);}
 function go(d){page+=d;render();}
 function openFolder(j){shell.Run('explorer.exe "'+shown[j].dir+'"',1,false);}
 function openClaude(j){try{shell.CurrentDirectory=shown[j].dir;}catch(e){}
   if(openmode=='ctx'){shell.Run('cmd.exe /k claude "'+T().ctxp+'"',1,false);return;}
   var fl=(openmode=='resume'?' -c':(openmode=='pick'?' --resume':''));shell.Run('cmd.exe /k claude'+fl,1,false);}
 function openLast(j){var p=shown[j].last;if(fso.FileExists(MARKTEXT)){shell.Run('"'+MARKTEXT+'" "'+p+'"',1,false);}else{alert(T().mt.replace('#',MARKTEXT));shell.Run('notepad.exe "'+p+'"',1,false);}}
-function refresh(){try{shell.Run('powershell -NoProfile -ExecutionPolicy Bypass -File "'+SCANNER+'"',0,true);}catch(e){}load();render();}
+function refresh(){try{shell.Run('powershell -NoProfile -ExecutionPolicy Bypass -File "'+SCANNER+'"',0,true);}catch(e){}load();render();loadLive();}
 
-lang=loadLang();openmode=loadOpenMode();try{if(fso.FileExists(HERE+"VERSION"))VER=readUtf8(HERE+"VERSION").replace(/\s/g,'');}catch(e){}load();applyStatic();render();
+lang=loadLang();openmode=loadOpenMode();try{if(fso.FileExists(HERE+"VERSION"))VER=readUtf8(HERE+"VERSION").replace(/\s/g,'');}catch(e){}load();applyStatic();render();loadLive();setInterval(loadLive,15000);
 </script>
 </body>
 </html>

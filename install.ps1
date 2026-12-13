@@ -32,13 +32,18 @@ if (Have claude) { Say "[OK] Claude Code CLI detectado" "Green" } else { Write-W
 
 # --- Desplegar la app al runtime por usuario ---
 New-Item -ItemType Directory -Force -Path $data | Out-Null
-foreach ($f in @("dashboard.hta","scan-sessions.ps1","claude-sessions.ico","VERSION")) {
+foreach ($f in @("dashboard.hta","scan-sessions.ps1","live-sessions.ps1","focus-session.ps1","claude-sessions.ico","VERSION")) {
   Copy-Item (Join-Path $repo $f) (Join-Path $data $f) -Force
 }
 # Sin BOM: Set-Content -Encoding UTF8 lo antepone en PowerShell 5.1 y hay parsers
 # (JSON.parse de Node, entre ellos) que revientan con el.
-$cfgJson = @{ roots = @($ProjectsRoot) } | ConvertTo-Json -Depth 3
-[IO.File]::WriteAllText((Join-Path $data "config.json"), $cfgJson, $utf8NoBom)
+# No pisar una config existente (update.bat la reescribia con una sola raiz):
+# solo se crea si falta o si se pasa -ProjectsRoot explicitamente.
+$cfgPath = Join-Path $data "config.json"
+if (-not (Test-Path $cfgPath) -or $PSBoundParameters.ContainsKey("ProjectsRoot")) {
+  $cfgJson = @{ roots = @($ProjectsRoot) } | ConvertTo-Json -Depth 3
+  [IO.File]::WriteAllText($cfgPath, $cfgJson, $utf8NoBom)
+}
 Say "[OK] App desplegada en $data"
 
 # --- Accesos directos (Escritorio + Menu Inicio) ---

@@ -95,6 +95,32 @@ $rows = foreach ($f in $found) {
   }
   [pscustomobject]@{ ts=$fi.LastWriteTime; fecha=$fi.LastWriteTime.ToString("yyyy-MM-dd HH:mm"); proj=(Split-Path $dir -Leaf); dir=$dir; last=$f; resumen=$sum; active=(Test-Active $dir) }
 }
+
+# Relevos centrales (~/.claude/handoffs/<slug>.md, los que escribe /contexto): la primera linea es
+# "<!-- dir: C:\ruta\del\proyecto -->". Se mezclan con los LAST_SESSION.md; si un directorio tiene
+# las dos fuentes, gana la mas reciente.
+$hoDir = Join-Path $env:USERPROFILE ".claude\handoffs"
+$hoRows = @()
+if (Test-Path -LiteralPath $hoDir) {
+  foreach ($h in Get-ChildItem -LiteralPath $hoDir -Filter *.md -File -ErrorAction SilentlyContinue) {
+    $lines = @(Get-Content -LiteralPath $h.FullName -Encoding UTF8 -ErrorAction SilentlyContinue)
+    $d = $null; $sum = ""
+    foreach ($line in $lines) {
+      $t = $line.Trim(); if (-not $t) { continue }
+      if ($t -match '^<!--\s*dir:\s*(.+?)\s*-->$') { $d = $Matches[1]; continue }
+      if ($t -match '^<!--') { continue }
+      $clean = ($t -replace '^[#>\-\*\s]+','' -replace '\*\*','')
+      if ($t -match '^#') { if (-not $sum) { $sum = $clean }; continue }   # un titulo solo sirve si no hay nada mejor
+      $sum = $clean; break
+    }
+    if ($sum.Length -gt 110) { $sum = $sum.Substring(0,107)+"..." }
+    if (-not $d -or -not (Test-Path -LiteralPath $d)) { continue }   # sin marcador o proyecto borrado: no hay donde retomar
+    $dn = $d.TrimEnd('\')
+    if ($exclude.Count -and ($exclude | Where-Object { $dn -like "*$_*" })) { continue }
+    $hoRows += [pscustomobject]@{ ts=$h.LastWriteTime; fecha=$h.LastWriteTime.ToString("yyyy-MM-dd HH:mm"); proj=(Split-Path $dn -Leaf); dir=$dn; last=$h.FullName; resumen=$sum; active=(Test-Active $dn) }
+  }
+}
+$rows = @(@($rows) + $hoRows | Group-Object { $_.dir.ToLowerInvariant() } | ForEach-Object { $_.Group | Sort-Object ts -Descending | Select-Object -First 1 })
 $rows = @($rows | Sort-Object ts -Descending)
 
 $utf8 = New-Object System.Text.UTF8Encoding($false)   # UTF-8 sin BOM

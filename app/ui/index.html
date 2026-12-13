@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-platform="__PLATFORM__">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="token" content="__TOKEN__">
+  <meta name="app-version" content="__VERSION__">
+  <meta name="color-scheme" content="light dark">
+  <title>Claude Sessions</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <a class="skip" href="#history" data-i18n="skip">Skip to sessions</a>
+  <header class="top">
+    <div class="brand">
+      <img src="/icon.svg" alt="" width="34" height="34">
+      <div><h1 data-i18n="title">Claude Sessions</h1><p class="sub" data-i18n="sub"></p></div>
+    </div>
+    <div class="tools">
+      <label class="sr" for="lang" data-i18n="language">Language</label>
+      <select id="lang"><option value="auto">Auto</option><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option></select>
+      <button id="theme" class="ghost" type="button" data-i18n-title="theme" aria-label="Theme"><span aria-hidden="true" id="theme-ico">◐</span></button>
+      <button id="refresh" class="ghost" type="button" data-i18n-title="refresh" aria-label="Refresh"><span aria-hidden="true" id="refresh-ico">↻</span></button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" role="alert" hidden></div>
+
+  <main>
+    <section aria-labelledby="proj-h" id="projects">
+      <div class="hist-head">
+        <h2 id="proj-h"><span data-i18n="projects">Projects</span> <span class="n" id="proj-n">0</span></h2>
+        <div class="search"><label class="sr" for="q" data-i18n="search_label">Search</label>
+          <input id="q" type="search" autocomplete="off" spellcheck="false" data-i18n-ph="search"><kbd aria-hidden="true">/</kbd></div>
+      </div>
+      <div class="bar">
+        <div class="chips" role="group" aria-label="Filter" id="chips">
+          <button type="button" class="chip" data-filter="all" aria-pressed="true" data-i18n="f_all">All</button>
+          <button type="button" class="chip" data-filter="open" aria-pressed="false" data-i18n="f_open">Open</button>
+          <button type="button" class="chip" data-filter="interrupted" aria-pressed="false" data-i18n="f_interrupted">Interrupted</button>
+          <button type="button" class="chip" data-filter="today" aria-pressed="false" data-i18n="f_today">Today</button>
+          <button type="button" class="chip" data-filter="week" aria-pressed="false" data-i18n="f_week">This week</button>
+        </div>
+        <div class="modes" role="radiogroup" aria-labelledby="modes-l">
+          <span id="modes-l" class="modes-l" data-i18n="open_as">Open as</span>
+          <button type="button" role="radio" data-mode="resume" aria-checked="true" data-i18n="m_resume" data-i18n-title="t_resume">Continue</button>
+          <button type="button" role="radio" data-mode="pick" aria-checked="false" data-i18n="m_pick" data-i18n-title="t_pick">Choose</button>
+          <button type="button" role="radio" data-mode="new" aria-checked="false" data-i18n="m_new" data-i18n-title="t_new">New</button>
+          <button type="button" role="radio" data-mode="ctx" aria-checked="false" data-i18n="m_ctx" data-i18n-title="t_ctx">With handoff</button>
+        </div>
+      </div>
+      <div class="res-head"><button id="reopen-all" type="button" class="secondary" hidden></button></div>
+      <div id="grid" class="plist"></div>
+      <div class="more"><button id="more" type="button" class="secondary" hidden></button></div>
+    </section>
+  </main>
+
+  <footer class="foot"><span id="foot"></span></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

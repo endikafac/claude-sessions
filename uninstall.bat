@@ -1,5 +1,9 @@
 @echo off
-REM Desinstalador de "Claude Sessions" (doble clic).
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0uninstall.ps1"
+where node >nul 2>&1
+if %errorlevel%==0 (
+  node "%~dp0app\install.mjs" --uninstall %*
+) else (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0uninstall.ps1"
+)
 echo.
 pause

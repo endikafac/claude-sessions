@@ -1,4 +1,6 @@
-# Tableau de bord des sessions Claude
+#> **Version 2.0 :** application locale pour Windows, macOS et Linux avec « Ouvertes maintenant » et « Reprenez où vous en étiez ». Installation et détails à jour dans [README.md](README.md) (anglais) ; ce qui suit décrit l’ancienne version HTA.
+
+ Tableau de bord des sessions Claude
 
 **Langues :** [English](README.md) · [Español](README.es.md) · **Français (ce fichier)**
 

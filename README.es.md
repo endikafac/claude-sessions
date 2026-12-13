@@ -1,4 +1,6 @@
-# Panel de Sesiones de Claude
+#> **Versión 2.0:** app local para Windows, macOS y Linux con "Abiertas ahora" y "Retoma lo que estabas haciendo". Instalación y detalles actualizados en [README.md](README.md) (inglés); lo de abajo describe la versión HTA anterior.
+
+ Panel de Sesiones de Claude
 
 **Idiomas:** [English](README.md) · **Español (este fichero)** · [Français](README.fr.md)
 

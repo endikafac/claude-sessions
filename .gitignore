@@ -3,3 +3,7 @@ claude-sessions.jsonl
 CLAUDE-SESSIONS.md
 config.json
 .sessions-lang
+claude-live.json
+.sessions-openmode
+LAST_SESSION.md
+app/test/tmp-*

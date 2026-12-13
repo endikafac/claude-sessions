@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Claude Sessions">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#0ea5a4"/></linearGradient></defs>
+  <rect width="64" height="64" rx="15" fill="url(#g)"/>
+  <rect x="11" y="15" width="42" height="9" rx="4.5" fill="#fff" opacity=".95"/>
+  <rect x="11" y="28" width="42" height="9" rx="4.5" fill="#fff" opacity=".7"/>
+  <rect x="11" y="41" width="26" height="9" rx="4.5" fill="#fff" opacity=".45"/>
+  <circle cx="49" cy="45.5" r="6" fill="#4ade80" stroke="#0b1220" stroke-opacity=".25" stroke-width="2"/>
+</svg>

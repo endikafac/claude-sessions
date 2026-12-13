@@ -9,7 +9,8 @@ let input = {};
 try { input = JSON.parse(readFileSync(0, 'utf8')); } catch { /* no stdin */ }
 const cwd = input.cwd || process.cwd();
 const slug = cwd.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'root';
-const central = join(homedir(), '.claude', 'handoffs', `${slug}.md`);
+const configDir = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
+const central = join(configDir, 'handoffs', `${slug}.md`);
 const legacy = join(cwd, 'LAST_SESSION.md');
 const MAX = 3000;
 
@@ -24,6 +25,13 @@ if (!text.trim() && existsSync(legacy)) {
 }
 
 const lines = [`Handoff file for this directory (write updates here): ${central}`];
+// Two different paths can collapse to the same slug; the first line records the real owner.
+const owner = from === central ? (text.match(/^<!--\s*dir:\s*(.+?)\s*-->/) || [])[1] : null;
+const norm = (p) => p.replace(/[\\/]+$/, '').replace(/\\/g, '/').toLowerCase();
+if (owner && norm(owner) !== norm(cwd)) {
+  lines.push(`WARNING: this handoff belongs to ${owner}, not to ${cwd}. Do not trust it; overwrite it with a new <!-- dir: ${cwd} --> header if you update it.`);
+  text = '';
+}
 if (text.trim()) {
   const body = text.length > MAX ? text.slice(0, MAX) + '\n[...truncated, read the file for the rest]' : text;
   lines.push(`Handoff loaded from ${from}:`, body.trim());

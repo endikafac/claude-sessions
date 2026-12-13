@@ -11,9 +11,13 @@ import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const claude = join(homedir(), '.claude');
+const claude = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
 const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
 const log = (m) => console.log(m);
+if (Number(process.versions.node.split('.')[0]) < 18) {
+  console.error(`Node.js 18+ is required (found ${process.versions.node}).`);
+  process.exit(1);
+}
 
 function backup(p) {
   if (existsSync(p)) copyFileSync(p, `${p}.bak-${stamp}`);
